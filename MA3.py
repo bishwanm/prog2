@@ -68,55 +68,49 @@ def sphere_volume_parallel1(n,d,np=10):
 
 
 
-
-def _worker(sub_n, d):
-    coords = []
-    for _ in range(sub_n):
+def coords(m, d):
+    coordinates = []
+    for _ in range(m):
         pos = [random.uniform(-1, 1) for _ in range(d)]
-        coords.append(pos)
-    return coords
+        coordinates.append(pos)
+    return coordinates
 
 def sphere_volume_parallel2(n, d, np=10):
     sub_n = n // np  # dela upp n jämnt
     
-    
-    def coords(sub_n, d):
-        coords = []
-        for _ in range(sub_n):
-            pos = [random.uniform(-1, 1) for _ in range(d)]
-            coords.append(pos)
-        return coords
-    
-    
-    
+    coordinates = []
     with future.ProcessPoolExecutor() as executor:
-        futures = [executor.submit(coords, sub_n, d) for _ in range(np)]
-        coordinates = []
-        for f in future.as_completed(futures):
-            coordinates.extend(f.result())
+        futureslist = [executor.submit(coords, sub_n, d) for _ in range(np)]
+        results = [f.result() for f in future.as_completed(futureslist)]
+        for i in results:
+            coordinates+=(i)
     
-    insidesphere = list(filter(lambda x: x <= 1,map(lambda x: sum(ii**2 for ii in x), coordinates)))
+    insidesphere = list(
+        filter(lambda x: x <= 1,
+               map(lambda x: sum(ii**2 for ii in x), coordinates))
+    )
     
     return (len(insidesphere) / n) * (2**d)
+
 
     
 def main():
     #Ex1
-    
+    """
     dots = [1000, 10000, 100000]
     for n in dots:
-        approximate_pi(n)
+        approximate_pi(n)"""
     #Ex2
     n = 100000
     d = 2
-    sphere_volume(n,d)
+    print(sphere_volume(n,d))
     print(f"Actual volume of {d} dimentional sphere = {hypersphere_exact(d)}")
 
     n = 100000
     d = 11
-    sphere_volume(n,d)
+    print(sphere_volume(n,d))
     print(f"Actual volume of {d} dimentional sphere = {hypersphere_exact(d)}")
-
+    """
     #Ex3
     n = 100000
     d = 11
@@ -127,12 +121,12 @@ def main():
     print(f"Ex3: Sequential time of {d} and {n}: {stop-start}")
     
     start = pc()
-    avg = sphere_volume_parallel1(n, d, np=10)
+    avg = sphere_volume_parallel1(n, d)
     stop = pc()
 
     print(f"Parallel time for d={d}, n={n}: {stop - start:.4f} seconds")
     print(f"Average volume: {avg:.5f}")
-
+    """
     #Ex4
     n = 1000000
     d = 11
@@ -144,7 +138,7 @@ def main():
     n = 1000000
     d = 11
     start = pc()
-    sphere_volume_parallel2(n,d)
+    sphere_volume_parallel2(n,d,10)
     stop = pc()
     print(f"Ex4: Paralell time of {d} and {n}: {stop-start}")
     
